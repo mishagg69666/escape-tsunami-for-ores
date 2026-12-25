@@ -1,0 +1,305 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0, maximum-scale=1.0, user-scalable=no, viewport-fit=cover" />
+  <meta name="theme-color" content="#0b1d30" />
+  <meta name="mobile-web-app-capable" content="yes" />
+  <meta name="apple-mobile-web-app-capable" content="yes" />
+  <meta name="apple-mobile-web-app-status-bar-style" content="black-translucent" />
+  <meta name="apple-mobile-web-app-title" content="Tsunami Block Tycoon" />
+  <meta name="description" content="Tsunami Block Tycoon — loot rare blocks on a tsunami runway, bank them on your pedestals, and outrun the wave." />
+  <title>Tsunami Block Tycoon</title>
+  <link rel="icon" href="data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 64 64'%3E%3Crect width='64' height='64' rx='14' fill='%230b1e3a'/%3E%3Cpath d='M4 42c8-14 20-14 26-4 4-10 14-14 30-6v20H4z' fill='%2338bdf8'/%3E%3Cpath d='M4 46c10-8 18-6 26 0s18 6 30-2v12H4z' fill='%23e0f2fe'/%3E%3Crect x='22' y='14' width='20' height='20' rx='3' fill='%23fbbf24' stroke='%237c2d12' stroke-width='3'/%3E%3C/svg%3E" />
+  <!-- INLINE_STYLES -->
+</head>
+<body>
+  <noscript>
+    <div class="noscript-warning">Tsunami Block Tycoon needs JavaScript (and WebGL) to run. Enable JavaScript in your browser and reload this page.</div>
+  </noscript>
+  <div id="app">
+    <div id="game-container" aria-label="Tsunami Block Tycoon 3D game world"></div>
+    <div id="danger-vignette" aria-hidden="true"></div>
+    <div id="base-glow" aria-hidden="true"></div>
+
+    <!-- Loading -->
+    <div id="loading-screen">
+      <div class="loading-inner">
+        <div class="loading-cube"><span></span><span></span><span></span></div>
+        <p class="loading-title">TSUNAMI BLOCK TYCOON</p>
+        <p class="loading-sub" id="loading-text">Building the island…</p>
+      </div>
+    </div>
+
+    <!-- Start screen -->
+    <section id="start-screen" class="screen hidden" aria-label="Start screen">
+      <div class="start-backdrop"></div>
+      <div class="start-card">
+        <div class="pixel-deco deco-a" aria-hidden="true"></div>
+        <div class="pixel-deco deco-b" aria-hidden="true"></div>
+        <div class="pixel-deco deco-c" aria-hidden="true"></div>
+        <p class="eyebrow">🌊 RUNWAY SURVIVAL TYCOON</p>
+        <h1 class="game-logo">TSUNAMI <span>BLOCK</span> TYCOON</h1>
+        <p class="start-tagline">Loot the runway. Bank the blocks. <strong>Outrun the wave.</strong></p>
+
+        <div class="how-grid">
+          <div class="how-item">
+            <div class="how-icon icon-run">🏃</div>
+            <h3>1. Sprint the Runway</h3>
+            <p>Blocks get rarer the further you run from base. You can carry only <strong>one</strong> at a time.</p>
+          </div>
+          <div class="how-item">
+            <div class="how-icon icon-wave">🌊</div>
+            <h3>2. Dodge the Tsunami</h3>
+            <p>When the siren howls, dive into a glowing <strong>Safe Bunker</strong> on the side of the runway.</p>
+          </div>
+          <div class="how-item">
+            <div class="how-icon icon-cash">💎</div>
+            <h3>3. Bank &amp; Upgrade</h3>
+            <p>Return to the green base to bank blocks onto your 6 pedestals. Spend cash in the Speed Lab.</p>
+          </div>
+        </div>
+
+        <div class="rarity-strip" id="start-rarity-strip" aria-label="Block rarities"></div>
+
+        <div class="start-actions">
+          <button id="btn-start" class="btn btn-primary btn-xl">
+            <span class="btn-play">▶</span> START ADVENTURE
+          </button>
+          <button id="btn-start-help" class="btn btn-ghost">How to Play</button>
+        </div>
+        <p class="save-note" id="start-save-note">Fresh save — your progress is stored automatically in this browser.</p>
+      </div>
+    </section>
+
+    <!-- In-game HUD -->
+    <div id="hud" class="hidden" aria-live="off">
+      <div class="hud-top-left">
+        <div class="hud-card stats-card">
+          <div class="brand-line"><span class="brand-dot"></span> TSUNAMI BLOCK TYCOON</div>
+          <div class="cash-row">
+            <span class="cash-icon">$</span>
+            <span id="cash-value">0</span>
+          </div>
+          <div class="stats-subrow">
+            <span class="income-chip">+<span id="income-value">$0</span>/sec</span>
+            <span class="dist-chip"><span id="distance-value">0</span>m from base</span>
+          </div>
+          <div class="zone-line">
+            <span class="zone-dot" id="hud-zone-dot"></span>
+            <span id="hud-zone-name">Safe Base</span>
+          </div>
+        </div>
+
+        <div class="hud-card pedestal-card">
+          <div class="mini-head">
+            <span>PEDESTALS</span>
+            <span id="pedestal-count">0 / 6</span>
+          </div>
+          <div class="pedestal-chips" id="pedestal-chips"></div>
+          <div class="mini-foot">Passive income: <strong id="pedestal-income">$0/sec</strong></div>
+        </div>
+      </div>
+
+      <!-- Wave status -->
+      <div class="hud-top-center">
+        <div id="wave-status" class="wave-status state-idle">
+          <div class="wave-icon" id="wave-icon">☀️</div>
+          <div class="wave-copy">
+            <div class="wave-label" id="wave-label">BUILD PHASE</div>
+            <div class="wave-sub" id="wave-sub">Next tsunami in 10s</div>
+          </div>
+          <div class="wave-progress"><i id="wave-progress-fill"></i></div>
+        </div>
+        <div id="wave-alert" class="wave-alert" aria-live="assertive"></div>
+      </div>
+
+      <!-- Top right actions -->
+      <div class="hud-top-right">
+        <button id="btn-mute" class="icon-btn" title="Toggle sound (M)" aria-label="Toggle sound">
+          <span id="mute-icon">🔊</span><span class="icon-btn-label" id="mute-label">Sound On</span>
+        </button>
+        <button id="btn-help" class="icon-btn" title="How to play" aria-label="How to play">
+          <span>❓</span><span class="icon-btn-label">Help</span>
+        </button>
+      </div>
+
+      <!-- Base income label when in safe zone -->
+      <div id="base-banner" class="base-banner">
+        <span class="shield-dot"></span> SAFE BASE — tsunami proof
+      </div>
+
+      <!-- Toasts -->
+      <div id="toast-container" class="toast-container"></div>
+
+      <!-- Controls hint -->
+      <div class="hud-bottom-left">
+        <div class="controls-card">
+          <div class="control-row"><span class="keys"><kbd>W</kbd><kbd>A</kbd><kbd>S</kbd><kbd>D</kbd></span><span>Move</span></div>
+          <div class="control-row"><span class="keys"><kbd class="wide">SPACE</kbd></span><span>Jump</span></div>
+          <div class="control-row"><span class="keys"><kbd class="wide">DRAG</kbd></span><span>Orbit camera</span></div>
+          <div class="control-row"><span class="keys"><kbd>Q</kbd></span><span>Drop block</span></div>
+        </div>
+      </div>
+
+      <!-- Carrying slot -->
+      <div class="hud-bottom-center">
+        <div id="carry-slot" class="carry-slot empty">
+          <div class="carry-cube" id="carry-cube"></div>
+          <div class="carry-copy">
+            <div class="carry-label" id="carry-label">HANDS EMPTY</div>
+            <div class="carry-name" id="carry-name">Grab a block on the runway!</div>
+            <div class="carry-meta" id="carry-meta">Carry limit: 1 block</div>
+          </div>
+          <div class="carry-rate" id="carry-rate"></div>
+        </div>
+      </div>
+
+      <!-- Speed shortcut -->
+      <div class="hud-bottom-right">
+        <button id="btn-speed-shop" class="speed-card" title="Open Speed Lab (U)">
+          <div class="speed-card-top">
+            <span class="speed-bolt">⚡</span>
+            <div>
+              <div class="speed-title">SPEED LAB</div>
+              <div class="speed-level" id="hud-speed-level">Level 1</div>
+            </div>
+            <span class="speed-open">OPEN</span>
+          </div>
+          <div class="speed-card-bottom">
+            <span id="hud-speed-value">10.0 m/s</span>
+            <span class="speed-next" id="hud-speed-next">Next: $100</span>
+          </div>
+        </button>
+      </div>
+
+      <!-- Touch controls (shown automatically on phones & tablets) -->
+      <div id="touch-controls" class="touch-controls" aria-hidden="true">
+        <div class="touch-stick" id="touch-stick" aria-label="Movement joystick">
+          <div class="touch-stick-ring" id="touch-stick-ring">
+            <div class="touch-stick-nub" id="touch-stick-nub"></div>
+          </div>
+        </div>
+        <div class="touch-buttons">
+          <button type="button" class="touch-btn touch-btn-drop" id="touch-btn-drop" aria-label="Drop carried block">
+            <span class="touch-btn-icon">📦</span>
+            <span class="touch-btn-label">Drop</span>
+          </button>
+          <button type="button" class="touch-btn touch-btn-jump" id="touch-btn-jump" aria-label="Jump">
+            <span class="touch-btn-icon">⬆</span>
+            <span class="touch-btn-label">Jump</span>
+          </button>
+        </div>
+      </div>
+    </div>
+
+    <!-- Wipeout overlay -->
+    <div id="wipeout-overlay" aria-hidden="true">
+      <div class="wipeout-content">
+        <div class="wipeout-emoji">🌊</div>
+        <h2>WIPED OUT!</h2>
+        <p id="wipeout-text">The tsunami swept you back to the Safe Base.</p>
+      </div>
+    </div>
+
+    <!-- Speed shop modal -->
+    <div id="shop-modal" class="modal hidden" role="dialog" aria-modal="true" aria-labelledby="shop-title">
+      <div class="modal-card shop-card">
+        <button class="modal-close" id="shop-close" aria-label="Close Speed Lab">×</button>
+        <div class="shop-head">
+          <div class="shop-badge">⚡</div>
+          <div>
+            <p class="eyebrow">SAFE BASE UPGRADE PAD</p>
+            <h2 id="shop-title">SPEED LAB</h2>
+          </div>
+        </div>
+
+        <div class="shop-level-row">
+          <span class="mini-label">SPEED LEVEL</span>
+          <div class="level-pill"><strong id="shop-level">1</strong><span>/ 15</span></div>
+        </div>
+        <div class="level-track" id="shop-level-track"></div>
+
+        <div class="stat-compare">
+          <div class="stat-box">
+            <span class="mini-label">CURRENT SPEED</span>
+            <strong id="shop-current-speed">10.0 m/s</strong>
+            <small id="shop-current-note">Walk / run speed</small>
+          </div>
+          <div class="stat-arrow">➜</div>
+          <div class="stat-box highlight">
+            <span class="mini-label">NEXT LEVEL</span>
+            <strong id="shop-next-speed">10.9 m/s</strong>
+            <small id="shop-next-note">+0.9 m/s</small>
+          </div>
+        </div>
+
+        <div class="shop-penalty">
+          <div class="penalty-head"><span>🎒 Carry slowdown</span><span id="shop-penalty-value">100% of base penalty</span></div>
+          <div class="penalty-bar"><i id="shop-penalty-fill"></i></div>
+          <p id="shop-penalty-note">Every speed level also reduces how much a heavy block slows you down.</p>
+        </div>
+
+        <div class="shop-cash-row">
+          <span>Your cash</span>
+          <strong id="shop-cash">$0</strong>
+        </div>
+
+        <button id="btn-buy-speed" class="btn btn-primary btn-buy">
+          <span class="buy-main" id="buy-main">UPGRADE SPEED</span>
+          <span class="buy-cost" id="buy-cost">$100</span>
+        </button>
+        <p class="shop-foot" id="shop-foot">Upgrades are permanent and saved automatically.</p>
+      </div>
+    </div>
+
+    <!-- Help modal -->
+    <div id="help-modal" class="modal hidden" role="dialog" aria-modal="true" aria-labelledby="help-title">
+      <div class="modal-card help-card">
+        <button class="modal-close" id="help-close" aria-label="Close How to Play">×</button>
+        <p class="eyebrow">FIELD GUIDE</p>
+        <h2 id="help-title">HOW TO PLAY</h2>
+        <div class="help-grid">
+          <div class="help-block">
+            <h3>🎮 Controls</h3>
+            <ul>
+              <li><kbd>W</kbd><kbd>A</kbd><kbd>S</kbd><kbd>D</kbd> — move relative to the camera</li>
+              <li><kbd>SPACE</kbd> — jump</li>
+              <li><b>Click + drag</b> — orbit the camera · <b>Scroll</b> — zoom</li>
+              <li><kbd>Q</kbd> — drop your carried block</li>
+              <li><kbd>U</kbd> — open Speed Lab while in the Safe Base</li>
+              <li><kbd>M</kbd> — mute / unmute · <kbd>Esc</kbd> — close panels</li>
+              <li class="help-touch-only">📱 On a phone or tablet: use the left stick to move, drag the world to orbit the camera, and tap <b>JUMP</b> / <b>DROP</b> on the right.</li>
+            </ul>
+          </div>
+          <div class="help-block">
+            <h3>🌊 Tsunami Survival</h3>
+            <ul>
+              <li>The horn warns you before every tsunami.</li>
+              <li>Outside the base, the only safe spots are the six roofed <b>Safe Bunkers</b> on the runway's sides.</li>
+              <li>Get caught outside a bunker and you're wiped out — you drop your block and respawn at base.</li>
+              <li>The tsunami can never enter the green Safe Base.</li>
+            </ul>
+          </div>
+          <div class="help-block">
+            <h3>💎 Blocks &amp; Pedestals</h3>
+            <ul>
+              <li>Deeper zones spawn rarer blocks worth far more cash per second.</li>
+              <li>You can carry one block at a time; rarer blocks slow you down, unless you upgrade Speed.</li>
+              <li>Entering the Safe Base banks your block onto an open pedestal, or swaps it with your lowest-earning one when all six are full.</li>
+              <li>Pedestals spin and earn cash forever, even while you're away.</li>
+            </ul>
+          </div>
+        </div>
+        <div class="help-rarities" id="help-rarities"></div>
+        <div class="help-footer">
+          <button id="btn-reset-save" class="btn btn-danger-ghost">Reset Save</button>
+          <button id="btn-help-ok" class="btn btn-primary">GOT IT</button>
+        </div>
+      </div>
+    </div>
+  </div>
+
+  <!-- INLINE_GAME -->
+</body>
+</html>
