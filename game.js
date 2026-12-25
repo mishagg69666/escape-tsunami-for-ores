@@ -2980,10 +2980,14 @@ function startWaveWarning() {
   wave.innerMat.opacity = 0.16;
   audio.playHorn();
   showWaveAlert('warning', '⚠ TSUNAMI WARNING ⚠', 3300);
-  if (!state.inBase) {
-    toast('🚨 Siren! Get inside a <b>Safe Bunker</b> on the side of the runway!', 'bad', 3400);
-  } else {
-    toast('🚨 Tsunami warning! Next wave is charging at the far end.', 'warn', 2800);
+  // Touch players already see the big full-width warning pill at the top; an
+  // extra toast would only cover the action.
+  if (!touch.enabled) {
+    if (!state.inBase) {
+      toast('🚨 Siren! Get inside a <b>Safe Bunker</b> on the side of the runway!', 'bad', 3400);
+    } else {
+      toast('🚨 Tsunami warning! Next wave is charging at the far end.', 'warn', 2800);
+    }
   }
 }
 
@@ -3014,7 +3018,7 @@ function startWaveDissolve() {
     spawnSplash(new THREE.Vector3(rand(-7, 7), 2.0 + i * 3.2, WAVE_STOP_Z + 0.8), 26);
   }
   showWaveAlert('safe', '🛡️ TSUNAMI BLOCKED BY THE SAFE BASE', 2300);
-  toast('The tsunami crashed harmlessly against the Safe Base barrier.', 'zone', 2600);
+  if (!touch.enabled) toast('The tsunami crashed harmlessly against the Safe Base barrier.', 'zone', 2600);
 }
 
 function isPlayerSheltered() {
@@ -3645,7 +3649,11 @@ let toastCount = 0;
 function toast(message, type = 'info', duration = 2400) {
   if (!dom.toastContainer) return;
   const icons = { good: '✅', warn: '⚠️', bad: '🚨', zone: '🧭', info: '💡' };
-  while (dom.toastContainer.children.length >= 4) {
+  // On phones/tablets the screen is precious: never stack more than two
+  // notifications and let them fade out quicker so they don't cover the view.
+  const compact = touch.enabled;
+  const maxStack = compact ? 2 : 4;
+  while (dom.toastContainer.children.length >= maxStack) {
     dom.toastContainer.firstElementChild.remove();
   }
   const el = document.createElement('div');
@@ -3653,10 +3661,11 @@ function toast(message, type = 'info', duration = 2400) {
   el.innerHTML = `<span class="t-icon">${icons[type] || icons.info}</span><span>${message}</span>`;
   dom.toastContainer.appendChild(el);
   toastCount++;
+  const shownFor = compact ? Math.min(duration, 1800) : duration;
   window.setTimeout(() => {
     el.classList.add('out');
     window.setTimeout(() => el.remove(), 320);
-  }, Math.max(600, duration));
+  }, Math.max(600, shownFor));
 }
 
 let waveAlertTimer = 0;
@@ -4299,8 +4308,13 @@ function setupCameraControls() {
     cam.lastY = e.clientY;
     cam.dragMoved += Math.abs(dx) + Math.abs(dy);
     if (!state.started || anyModalOpen() || state.wipeout) return;
-    cam.yaw -= dx * 0.0052;
-    cam.pitch = clamp(cam.pitch + dy * 0.0036, 0.06, 1.12);
+    // Fingers have far less travel than a mouse, so touch/pen drags rotate the
+    // camera about 2.6x faster than mouse drags (a ~150px swipe ≈ 115°).
+    const touchLike = e.pointerType === 'touch' || e.pointerType === 'pen';
+    const yawSens = touchLike ? 0.0135 : 0.0052;
+    const pitchSens = touchLike ? 0.0080 : 0.0036;
+    cam.yaw -= dx * yawSens;
+    cam.pitch = clamp(cam.pitch + dy * pitchSens, 0.06, 1.12);
   });
 
   const endDrag = (e) => {
@@ -4540,7 +4554,7 @@ function init() {
 
   // Small debug/automation hook (safe to ignore during normal play).
   window.__tsunami = {
-    state, player, wave, cam, keys, anchors, pedestals, camera, scene, renderer, audio, timeScale: 1,
+    state, player, wave, cam, keys, touch, anchors, pedestals, camera, scene, renderer, audio, timeScale: 1,
     layout: {
       safeZ: SAFE_Z, baseX: BASE_X, baseZMax: BASE_Z_MAX, baseHalfW: BASE_HALF_W,
       baseZNear: BASE_Z_NEAR, baseZFar: BASE_Z_FAR, spawn: SPAWN_POINT, speedPad: SPEED_PAD,
@@ -4549,6 +4563,7 @@ function init() {
     beginGame, openSpeedShop, closeSpeedShop, buySpeedUpgrade,
     startWaveWarning, triggerWipeout, teleportPlayerToSpawn,
     bankCarriedBlock, dropCarriedBlock, spawnEntityAtAnchor, spawnBurst,
+    toast, showWaveAlert, resetWaveForNewGame,
   };
 }
 

@@ -1137,10 +1137,10 @@ html.touch-device .touch-controls {
 /* --- Virtual joystick (bottom-left) -------------------------------------- */
 .touch-stick {
   position: absolute;
-  left: calc(var(--sal) + 10px);
-  bottom: calc(var(--sab) + 10px);
-  width: 150px;
-  height: 150px;
+  left: calc(var(--sal) + 6px);
+  bottom: calc(var(--sab) + 6px);
+  width: 128px;
+  height: 128px;
   display: grid;
   place-items: center;
   pointer-events: auto;
@@ -1152,14 +1152,14 @@ html.touch-device .touch-controls {
 }
 .touch-stick-ring {
   position: relative;
-  width: 116px;
-  height: 116px;
+  width: 98px;
+  height: 98px;
   border-radius: 50%;
-  background: radial-gradient(circle at 50% 45%, rgba(56, 214, 255, 0.16), rgba(7, 19, 33, 0.6) 72%);
-  border: 2px solid rgba(160, 215, 255, 0.42);
-  box-shadow: 0 8px 22px rgba(2, 10, 20, 0.4), inset 0 0 0 1px rgba(255, 255, 255, 0.08);
-  backdrop-filter: blur(6px);
-  -webkit-backdrop-filter: blur(6px);
+  background: radial-gradient(circle at 50% 45%, rgba(56, 214, 255, 0.13), rgba(7, 19, 33, 0.46) 72%);
+  border: 2px solid rgba(160, 215, 255, 0.36);
+  box-shadow: 0 6px 18px rgba(2, 10, 20, 0.32), inset 0 0 0 1px rgba(255, 255, 255, 0.07);
+  backdrop-filter: blur(5px);
+  -webkit-backdrop-filter: blur(5px);
   transition: border-color 0.15s ease, background 0.15s ease;
 }
 .touch-stick-ring::before,
@@ -1168,15 +1168,15 @@ html.touch-device .touch-controls {
   position: absolute;
   background: rgba(190, 230, 255, 0.24);
 }
-.touch-stick-ring::before { left: 50%; top: 12px; bottom: 12px; width: 2px; transform: translateX(-50%); }
-.touch-stick-ring::after { top: 50%; left: 12px; right: 12px; height: 2px; transform: translateY(-50%); }
+.touch-stick-ring::before { left: 50%; top: 10px; bottom: 10px; width: 2px; transform: translateX(-50%); }
+.touch-stick-ring::after { top: 50%; left: 10px; right: 10px; height: 2px; transform: translateY(-50%); }
 .touch-stick-nub {
   position: absolute;
   left: 50%;
   top: 50%;
-  width: 48px;
-  height: 48px;
-  margin: -24px 0 0 -24px;
+  width: 42px;
+  height: 42px;
+  margin: -21px 0 0 -21px;
   border-radius: 50%;
   background: radial-gradient(circle at 35% 30%, #dbf7ff, #56c8ff 55%, #1e7fd6);
   border: 2px solid rgba(255, 255, 255, 0.68);
@@ -1191,11 +1191,11 @@ html.touch-device .touch-controls {
 /* --- Action buttons (bottom-right) --------------------------------------- */
 .touch-buttons {
   position: absolute;
-  right: calc(var(--sar) + 10px);
-  bottom: calc(var(--sab) + 12px);
+  right: calc(var(--sar) + 8px);
+  bottom: calc(var(--sab) + 8px);
   display: flex;
   align-items: flex-end;
-  gap: 10px;
+  gap: 8px;
   pointer-events: none;
 }
 .touch-btn {
@@ -1222,23 +1222,24 @@ html.touch-device .touch-controls {
 }
 .touch-btn:active,
 .touch-btn.pressed { transform: translateY(3px) scale(0.96); filter: brightness(1.14); }
-.touch-btn-icon { font-size: 22px; line-height: 1; pointer-events: none; }
-.touch-btn-label { font-size: 9.5px; letter-spacing: 0.1em; text-transform: uppercase; opacity: 0.95; pointer-events: none; }
+.touch-btn-icon { font-size: 20px; line-height: 1; pointer-events: none; }
+.touch-btn-label { font-size: 8px; letter-spacing: 0.1em; text-transform: uppercase; opacity: 0.95; pointer-events: none; }
 .touch-btn-jump {
-  width: 82px;
-  height: 82px;
+  width: 70px;
+  height: 70px;
   background: radial-gradient(circle at 35% 25%, #9ff4ff, #2f9bff 60%, #155fbf);
+  opacity: 0.9;
 }
-.touch-btn-jump .touch-btn-icon { font-size: 28px; }
+.touch-btn-jump .touch-btn-icon { font-size: 23px; }
 .touch-btn-drop {
-  width: 62px;
-  height: 62px;
+  width: 52px;
+  height: 52px;
   background: radial-gradient(circle at 35% 25%, #ffe98a, #ffb21f 62%, #c87600);
   border-color: rgba(255, 255, 255, 0.6);
   color: #3a2300;
-  opacity: 0.82;
+  opacity: 0.68;
 }
-.touch-btn-drop .touch-btn-icon { font-size: 20px; }
+.touch-btn-drop .touch-btn-icon { font-size: 17px; }
 .touch-btn-drop .touch-btn-label { color: #3a2300; }
 .touch-btn-drop.ready {
   opacity: 1;
@@ -1246,27 +1247,37 @@ html.touch-device .touch-controls {
 }
 
 /* --- Compact touch HUD (landscape phones, tablets) ------------------------ */
+/* The touch HUD is deliberately minimal so the world stays visible:
+   - the big centre-screen wave banner is replaced by the top wave pill (which
+     already announces warnings, surges and blocked waves);
+   - toasts are small, fade fast and never stack more than two;
+   - the stats card drops the zone row, the Speed Lab card shrinks into a third
+     icon-sized button in the top-right row, and the carry slot only appears
+     while a block is actually being carried. */
+html.touch-device .wave-alert { display: none; }
+html.touch-device .stats-card,
+html.touch-device .wave-status,
+html.touch-device .icon-btn,
+html.touch-device .speed-card,
+html.touch-device .carry-slot {
+  backdrop-filter: blur(8px);
+  -webkit-backdrop-filter: blur(8px);
+}
+
 html.touch-device .hud-top-left {
   top: calc(var(--sat) + 8px);
   left: calc(var(--sal) + 8px);
   width: 164px;
   gap: 6px;
 }
-html.touch-device .stats-card { padding: 8px 11px; border-radius: 15px; }
+html.touch-device .stats-card { padding: 6px 9px 7px; border-radius: 14px; }
 html.touch-device .brand-line { display: none; }
-html.touch-device .cash-icon { font-size: 18px; }
-html.touch-device #cash-value { font-size: 27px; }
-html.touch-device .stats-subrow { margin-top: 5px; gap: 4px; }
+html.touch-device .cash-icon { font-size: 17px; }
+html.touch-device #cash-value { font-size: 25px; }
+html.touch-device .stats-subrow { margin-top: 4px; gap: 3px; }
 html.touch-device .income-chip,
-html.touch-device .dist-chip { font-size: 10px; padding: 3px 7px; }
-html.touch-device .zone-line {
-  margin-top: 5px;
-  padding-top: 5px;
-  font-size: 10.5px;
-  white-space: nowrap;
-  overflow: hidden;
-}
-html.touch-device .zone-line span:last-child { overflow: hidden; text-overflow: ellipsis; }
+html.touch-device .dist-chip { font-size: 9.5px; padding: 2px 5px; gap: 3px; }
+html.touch-device .zone-line { display: none; }
 
 html.touch-device .hud-top-right {
   top: calc(var(--sat) + 8px);
@@ -1283,22 +1294,27 @@ html.touch-device .icon-btn {
 html.touch-device .icon-btn:hover { transform: none; }
 html.touch-device .icon-btn-label { display: none; }
 
+/* Speed Lab: a compact third button in the top-right row (⚡ Level 1) */
 html.touch-device .hud-bottom-right {
-  top: calc(var(--sat) + 58px);
-  right: calc(var(--sar) + 8px);
+  top: calc(var(--sat) + 8px);
+  right: calc(var(--sar) + 106px);
   bottom: auto;
+  left: auto;
 }
 html.touch-device .speed-card {
-  width: 126px;
-  padding: 6px 8px;
+  width: auto;
+  height: 42px;
+  display: flex;
+  align-items: center;
+  padding: 0 10px 0 5px;
   border-radius: 13px;
   touch-action: manipulation;
 }
 html.touch-device .speed-card:hover { transform: none; }
-html.touch-device .speed-card-top { gap: 6px; }
-html.touch-device .speed-bolt { width: 26px; height: 26px; font-size: 14px; border-radius: 8px; }
-html.touch-device .speed-title { font-size: 8.5px; letter-spacing: 0.08em; }
-html.touch-device .speed-level { font-size: 11.5px; }
+html.touch-device .speed-card-top { gap: 5px; }
+html.touch-device .speed-bolt { width: 32px; height: 32px; font-size: 16px; border-radius: 9px; }
+html.touch-device .speed-title { display: none; }
+html.touch-device .speed-level { font-size: 12px; line-height: 1; white-space: nowrap; }
 html.touch-device .speed-open { display: none; }
 html.touch-device .speed-card-bottom { display: none; }
 
@@ -1307,44 +1323,56 @@ html.touch-device .hud-top-center {
   left: 50%;
   right: auto;
   transform: translateX(-50%);
-  width: min(320px, calc(100vw - 372px));
-  min-width: 200px;
+  width: min(320px, calc(100vw - 420px));
+  min-width: 180px;
   gap: 6px;
 }
-html.touch-device .wave-status { padding: 7px 10px 10px 8px; border-radius: 15px; gap: 8px; }
-html.touch-device .wave-icon { width: 32px; height: 32px; font-size: 17px; border-radius: 10px; }
-html.touch-device .wave-label { font-size: 11px; }
-html.touch-device .wave-sub { font-size: 10.5px; line-height: 1.25; }
-html.touch-device .wave-alert { font-size: clamp(15px, 3.4vw, 24px); white-space: normal; padding: 0 14px; }
-html.touch-device .wave-alert.show { padding: 8px 16px; }
+html.touch-device .wave-status { padding: 6px 10px 9px 7px; border-radius: 14px; gap: 7px; }
+html.touch-device .wave-icon { width: 30px; height: 30px; font-size: 16px; border-radius: 9px; }
+html.touch-device .wave-label { font-size: 10.5px; letter-spacing: 0.06em; }
+html.touch-device .wave-sub { font-size: 10px; line-height: 1.22; margin-top: 1px; }
 
+/* Carry chip: hidden while hands are empty, small pill while carrying */
 html.touch-device .hud-bottom-center {
   left: 50%;
   bottom: calc(var(--sab) + 10px);
   transform: translateX(-50%);
-  width: min(330px, calc(100vw - 360px));
-  min-width: 200px;
+  width: auto;
+  max-width: calc(100vw - 290px);
+  min-width: 0;
 }
+html.touch-device .carry-slot.empty { display: none; }
 html.touch-device .carry-slot {
-  min-height: 54px;
-  padding: 6px 10px 6px 8px;
+  width: max-content;
+  max-width: 100%;
+  min-height: 0;
+  padding: 5px 12px 5px 6px;
   gap: 8px;
-  border-radius: 16px;
+  border-radius: 14px;
 }
-html.touch-device .carry-cube { width: 38px; height: 38px; font-size: 18px; border-radius: 9px; }
-html.touch-device .carry-label { font-size: 8.5px; letter-spacing: 0.1em; }
-html.touch-device .carry-name { font-size: 13px; }
-html.touch-device .carry-meta { font-size: 10px; }
-html.touch-device .carry-rate { font-size: 15px; }
-html.touch-device .carry-rate small { font-size: 8.5px; }
+html.touch-device .carry-cube { width: 32px; height: 32px; font-size: 16px; border-radius: 8px; }
+html.touch-device .carry-slot:not(.empty) .carry-cube { font-size: 16px; }
+html.touch-device .carry-label,
+html.touch-device .carry-meta,
+html.touch-device .carry-rate { display: none; }
+html.touch-device .carry-name { font-size: 13px; margin-top: 0; }
 
+/* Toasts: small, translucent chips right under the wave pill */
 html.touch-device .toast-container {
-  top: calc(var(--sat) + 116px);
-  width: min(430px, calc(100vw - 24px));
-  gap: 6px;
+  top: calc(var(--sat) + 76px);
+  width: min(300px, calc(100vw - 360px));
+  gap: 4px;
 }
-html.touch-device .toast { font-size: 12px; padding: 7px 12px 7px 9px; border-radius: 12px; }
-html.touch-device .toast .t-icon { width: 24px; height: 24px; font-size: 13px; border-radius: 8px; }
+html.touch-device .toast {
+  font-size: 11px;
+  gap: 6px;
+  padding: 4px 11px 4px 6px;
+  border-radius: 11px;
+  background: rgba(6, 18, 32, 0.84);
+  box-shadow: 0 6px 16px rgba(0, 0, 0, 0.28);
+  line-height: 1.25;
+}
+html.touch-device .toast .t-icon { width: 20px; height: 20px; font-size: 11px; border-radius: 6px; }
 
 html.touch-device .modal { padding: 10px; }
 html.touch-device .modal-card {
@@ -1354,35 +1382,56 @@ html.touch-device .modal-card {
 }
 html.touch-device .modal-close { width: 42px; height: 42px; top: 10px; right: 10px; }
 
-/* Portrait phones: the wave bar drops below the top row, carry slot sits above the stick */
+/* Portrait phones: the wave pill sits below the top row, the carry chip sits
+   above the joystick / action buttons. */
 @media (max-width: 620px) {
   html.touch-device .hud-top-center {
-    top: calc(var(--sat) + 136px);
+    top: calc(var(--sat) + 98px);
     left: calc(var(--sal) + 8px);
     right: calc(var(--sar) + 8px);
     transform: none;
     width: auto;
     min-width: 0;
   }
-  html.touch-device .toast-container { top: calc(var(--sat) + 200px); }
+  html.touch-device .toast-container {
+    top: calc(var(--sat) + 156px);
+    width: min(340px, calc(100vw - 20px));
+  }
   html.touch-device .hud-bottom-center {
     left: calc(var(--sal) + 10px);
     right: calc(var(--sar) + 10px);
-    bottom: calc(var(--sab) + 168px);
+    bottom: calc(var(--sab) + 150px);
     transform: none;
     width: auto;
+    max-width: none;
     min-width: 0;
   }
+  html.touch-device .carry-slot { width: 100%; }
 }
 
+/* Very small phones */
 @media (max-width: 380px) {
-  html.touch-device .touch-stick { width: 132px; height: 132px; }
-  html.touch-device .touch-stick-ring { width: 102px; height: 102px; }
-  html.touch-device .touch-stick-nub { width: 42px; height: 42px; margin: -21px 0 0 -21px; }
-  html.touch-device .touch-btn-jump { width: 74px; height: 74px; }
-  html.touch-device .touch-btn-drop { width: 56px; height: 56px; }
-  html.touch-device .hud-top-left { width: 150px; }
-  html.touch-device .hud-bottom-center { bottom: calc(var(--sab) + 152px); }
+  html.touch-device .touch-stick { width: 114px; height: 114px; }
+  html.touch-device .touch-stick-ring { width: 88px; height: 88px; }
+  html.touch-device .touch-stick-nub { width: 38px; height: 38px; margin: -19px 0 0 -19px; }
+  html.touch-device .touch-btn-jump { width: 64px; height: 64px; }
+  html.touch-device .touch-btn-drop { width: 48px; height: 48px; }
+  html.touch-device .hud-top-left { width: 148px; }
+  html.touch-device .stats-card { padding: 6px 8px 7px; }
+  html.touch-device #cash-value { font-size: 22px; }
+  html.touch-device .income-chip,
+  html.touch-device .dist-chip { font-size: 9px; padding: 2px 4px; }
+  html.touch-device .hud-bottom-center { bottom: calc(var(--sab) + 134px); }
+}
+
+@media (max-width: 350px) {
+  html.touch-device .hud-top-left { width: 118px; }
+  html.touch-device .dist-chip { display: none; }
+  html.touch-device .icon-btn { width: 38px; height: 38px; border-radius: 12px; }
+  html.touch-device .hud-bottom-right { right: calc(var(--sar) + 96px); }
+  html.touch-device .speed-card { height: 38px; padding: 0 8px 0 4px; }
+  html.touch-device .speed-bolt { width: 28px; height: 28px; font-size: 14px; }
+  html.touch-device .speed-level { font-size: 11px; }
 }
 
 /* Touch-friendly start screen / modals */
